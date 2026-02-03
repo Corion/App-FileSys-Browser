@@ -51,6 +51,16 @@ function fetchTracklist() {
   }
 }
 
+function updateBrowserTitle(item) {
+    if (item && item.title) {
+        const artist = item.artist || 'Unknown Artist';
+        const title = item.title;
+        document.title = `🎵 ${title} - ${artist} | App::Filesys::Browser`;
+    } else {
+        document.title = 'Most recent albums';
+    }
+}
+
 function updateMediaSession(player) {
     // Somehow, player.playlist.currentItem() seems to get lost ?!
     console.log( "Current item", player.playlist.currentItem(), songqueue);
@@ -100,6 +110,7 @@ function connectMediaSession(player, mediaSession) {
     });
     navigator.mediaSession.setActionHandler('stop', (e) => {
       player.stop();
+      updateBrowserTitle(null);
     });
 }
 
@@ -139,6 +150,10 @@ function initPlayer() {
               if( el ) {
                 el.classList.add("track-playing");
               };
+
+              // Update browser title with current song
+              let item = songqueue[track];
+              updateBrowserTitle(item);
             });
 
             // Our own implementation of autoadvance, since the one videojs has
@@ -146,6 +161,7 @@ function initPlayer() {
             player.on("ended", (e) => {
               console.log("player: ended");
               playerPlaying = false;
+              updateBrowserTitle(null);
               if( player.playlist.nextIndex() >= 1 ) {
                 player.playlist.next();
               };
