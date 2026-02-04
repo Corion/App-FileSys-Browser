@@ -51,13 +51,15 @@ function fetchTracklist() {
   }
 }
 
+let originalPageTitle;
 function updateBrowserTitle(item) {
     if (item && item.title) {
         const artist = item.artist || 'Unknown Artist';
         const title = item.title;
-        document.title = `🎵 ${title} - ${artist} | App::Filesys::Browser`;
+        document.title = `${title} - ${artist}`;
     } else {
-        document.title = 'Most recent albums';
+        // Set the title of the current page
+        document.title = originalPageTitle || 'Most Recent Albums';
     }
 }
 
@@ -235,7 +237,7 @@ function updatePlayqueue() {
 }
 
 function hxInit() {
-    console.log("Initializing HTMX");
+    originalPageTitle = document.querySelector('title').textContent;
     fetchTracklist();
 };
 
