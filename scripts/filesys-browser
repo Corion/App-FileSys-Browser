@@ -455,9 +455,11 @@ sub fetch_playlist( $id ) {
 }
 
 sub as_videojs_playlist($collection, $base, $url_base) {
+    $url_base .= "/"
+        if( $url_base !~ m!/$! );
     my $art = $collection->image;
     my @art = defined $art ?
-      ( poster => "$url_base/media/image/". Mojo::File->new( $art->{ filename }->native )->to_rel( $base ))
+      ( poster => "${url_base}media/image/". Mojo::File->new( $art->{ filename }->native )->to_rel( $base ))
     : ();
     my $art_id = $art->{entry_id} // 0;
     return [
@@ -470,7 +472,7 @@ sub as_videojs_playlist($collection, $base, $url_base) {
                 sources => [
                         +{
                             type => 'audio/mpeg',
-                        , src => "$url_base/media/asset/" . Mojo::File->new( $track->{ filename }->native)->to_rel($base)
+                        , src => "${url_base}media/asset/" . Mojo::File->new( $track->{ filename }->native)->to_rel($base)
                         }
                 ],
                 @art
