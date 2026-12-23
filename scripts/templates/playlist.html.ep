@@ -34,7 +34,8 @@
               <div class="track-play" id="track-<%= 0+$i %>" hx-on:click="playTrack(<%= $i++ %>);">
                 <div class="track-title">
 % my $visual = defined $track->{content}->{title}
-%              ? decode('UTF-8', join " - ",  $track->{content}->{title}, $track->{content}->{artist})
+%#              ? decode('UTF-8', join " - ",  $track->{content}->{title}, $track->{content}->{artist})
+%               ? join " - ",  $track->{content}->{title}, $track->{content}->{artist}
 %              : Mojo::File->new( $track->{filename}->native )->basename;
                   <%= $visual %>
                 </div>
