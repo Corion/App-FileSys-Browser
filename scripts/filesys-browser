@@ -459,9 +459,14 @@ sub as_videojs_playlist($collection, $base, $url_base) {
     $url_base .= "/"
         if( $url_base !~ m!/$! );
     my $art = $collection->image;
-    my @art = defined $art ?
-      ( poster => "${url_base}media/image/". Mojo::File->new( $art->{ filename }->native )->to_rel( $base ))
-    : ();
+    use Data::Dumper; warn Dumper $art;
+    # We want a Unicode string here, but I guess we really want to hand out
+    # IDs instead to avoid all of these encoding hijinks
+    my @art;
+    if( $art ) {
+        my $art_uni_filename = "" . Mojo::File->new( $art->{ filename }->value )->to_rel( $base );
+        @art = (poster => "${url_base}media/image/" . $art_uni_filename );
+    };
     my $art_id = $art->{entry_id} // 0;
     return [
         map {
@@ -473,7 +478,7 @@ sub as_videojs_playlist($collection, $base, $url_base) {
                 sources => [
                         +{
                             type => 'audio/mpeg',
-                        , src => "${url_base}media/asset/" . Mojo::File->new( $track->{ filename }->native)->to_rel($base)
+                        , src => "${url_base}media/asset/" . Mojo::File->new( $track->{ filename }->value)->to_rel($base)
                         }
                 ],
                 @art
