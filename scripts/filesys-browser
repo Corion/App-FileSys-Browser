@@ -18,7 +18,7 @@ use Mojolicious::Sessions;
 use lib '../Filesys-DB/lib';
 use Filesys::DB;
 use Filesys::DB::Collection;
-use DBD::SQLite::Constants ':file_open';
+use DBD::SQLite::Constants ':file_open', ':dbd_sqlite_string_mode';
 use PerlX::Maybe;
 use Carp 'croak';
 
@@ -339,6 +339,7 @@ my $filesystem = Filesys::DB->new(
         dsn  => "dbi:SQLite:dbname=$dbpath",
         options => {
             sqlite_open_flags => SQLITE_OPEN_READONLY(),
+            sqlite_string_mode => DBD_SQLITE_STRING_MODE_UNICODE_STRICT,
             RaiseError => 1,
             PrintError => 0,
         },
