@@ -14,7 +14,7 @@
   <a href="<%= url_with( '/media/playlist/' . $album->collection_id )->query({ offset=>$offset }) %>" class="album-link">
 %     if( $art ) {
     <img
-    src="<%= url_for( "/media/asset/" . Mojo::File->new( $art->filename->native )->to_rel($base)) %>"
+    src="<%= url_for( "/media/asset/" . $art->{entry_id} %>"
          alt="<%= $album->title %>" />
 %     } else {
     <div>(image missing) <%= $album->title // $album->collection_id %></div>

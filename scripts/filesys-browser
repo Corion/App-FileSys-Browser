@@ -464,8 +464,7 @@ sub as_videojs_playlist($collection, $base, $url_base) {
     # IDs instead to avoid all of these encoding hijinks
     my @art;
     if( $art ) {
-        my $art_uni_filename = "" . Mojo::File->new( $art->{ filename }->value )->to_rel( $base );
-        @art = (poster => "${url_base}media/image/" . $art_uni_filename );
+        @art = (poster => "${url_base}media/image/" . $art->{entry_id} );
     };
     my $art_id = $art->{entry_id} // 0;
     return [
@@ -593,18 +592,24 @@ get '/media/playlist/<id:num>' => sub( $c ) {
 };
 
 # We should switch this from filenames to simply storage ids
-get '/media/image/*image' => sub( $c ) {
-    return $c->redirect_to('/login') unless $c->is_user_authenticated;
+get '/media/image/<image:num>' => sub( $c ) {
+    #return $c->redirect_to('/login') unless $c->is_user_authenticated;
 
-    # We receive Unicode here
-    my $filename = $c->param('image');
-    $filename =~ s![\\/]\.\.(?=[\\/])!/!g;
-    $filename =~ s/&amp;/&/g; # lolwut? Why would we ever need this?
-    # Assume that our filesystem only speaks UTF-8, not Unicode
-    #my $fn = Mojo::File->new( $base, encode('UTF-8', $filename ));
-    my $fn = Mojo::File->new( $base, $filename );
-    say "Sending [$fn]";
-    $c->reply->asset(Mojo::Asset::File->new(path => $fn));
+    my $asset = $store->find_direntry( $c->param('image'));
+
+    if( $asset ) {
+        # We receive Unicode here
+        my $filename = $asset->filename->native;
+        #$filename =~ s![\\/]\.\.(?=[\\/])!/!g;
+        #$filename =~ s/&amp;/&/g; # lolwut? Why would we ever need this?
+        ## Assume that our filesystem only speaks UTF-8, not Unicode
+        #my $fn = Mojo::File->new( $base, encode('UTF-8', $filename ));
+        #my $fn = Mojo::File->new( $base, $filename );
+        say "Sending [$filename]";
+        $c->reply->asset(Mojo::Asset::File->new(path => $filename));
+    } else {
+        $c->res->status( 404 );
+    }
 };
 
 # We should switch this from filenames to simply storage ids

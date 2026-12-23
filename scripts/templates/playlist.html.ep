@@ -24,7 +24,7 @@
     </nav>
     <div class="grid-tracks">
 % if( $art ) {
-        <img id="cover" width="400px" height="400px" src="<%= url_for("/media/image/". Mojo::File->new( $art->filename->native )->to_rel( $base )) %>" />
+        <img id="cover" width="400px" height="400px" src="<%= url_for("/media/image/". $art->{entry_id} %>" />
 % }
         <div id="tracklist">
         % my $i = 0;
