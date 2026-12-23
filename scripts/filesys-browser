@@ -592,28 +592,31 @@ get '/media/playlist/<id:num>' => sub( $c ) {
     $c->render('playlist')
 };
 
+# We should switch this from filenames to simply storage ids
 get '/media/image/*image' => sub( $c ) {
     return $c->redirect_to('/login') unless $c->is_user_authenticated;
 
+    # We receive Unicode here
     my $filename = $c->param('image');
     $filename =~ s![\\/]\.\.(?=[\\/])!/!g;
-    $filename =~ s/&amp;/&/g;
-    $filename = decode('UTF-8', $filename );
+    $filename =~ s/&amp;/&/g; # lolwut? Why would we ever need this?
     # Assume that our filesystem only speaks UTF-8, not Unicode
-    my $fn = Mojo::File->new( $base, encode('UTF-8', $filename ));
+    #my $fn = Mojo::File->new( $base, encode('UTF-8', $filename ));
+    my $fn = Mojo::File->new( $base, $filename );
     say "Sending [$fn]";
     $c->reply->asset(Mojo::Asset::File->new(path => $fn));
 };
 
+# We should switch this from filenames to simply storage ids
 get '/media/asset/*asset' => sub( $c ) {
     return $c->redirect_to('/login') unless $c->is_user_authenticated;
 
     my $filename = $c->param('asset');
     $filename =~ s![\\/]\.\.(?=[\\/])!/!g;
     $filename =~ s/&amp;/&/g;
-    $filename = decode('UTF-8', $filename );
     # Assume that our filesystem only speaks UTF-8, not Unicode
-    my $fn = Mojo::File->new( $base, encode('UTF-8', $filename ));
+    #my $fn = Mojo::File->new( $base, encode('UTF-8', $filename ));
+    my $fn = Mojo::File->new( $base, $filename );
     say "Sending [$fn]";
     $c->reply->asset(Mojo::Asset::File->new(path => $fn));
     if( $fn =~ /\.m3u8\z/ ) {
