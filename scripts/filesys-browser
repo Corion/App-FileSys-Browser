@@ -606,7 +606,8 @@ get '/media/asset/*asset' => sub( $c ) {
     $filename =~ s![\\/]\.\.(?=[\\/])!/!g;
     $filename =~ s/&amp;/&/g;
     $filename = decode('UTF-8', $filename );
-    my $fn = Mojo::File->new( $base, $filename );
+    # Assume that our filesystem only speaks UTF-8, not Unicode
+    my $fn = Mojo::File->new( $base, encode('UTF-8', $filename ));
     say "Sending [$fn]";
     $c->reply->asset(Mojo::Asset::File->new(path => $fn));
     if( $fn =~ /\.m3u8\z/ ) {
